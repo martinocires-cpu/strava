@@ -1,0 +1,1516 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\froman\fcharset0 Times-Roman;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs24 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+    <title>Complete Training & Recovery Dashboard</title>\
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>\
+    <style>\
+        * \{\
+            margin: 0;\
+            padding: 0;\
+            box-sizing: border-box;\
+        \}\
+        \
+        body \{\
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;\
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\
+            padding: 20px;\
+            color: #333;\
+        \}\
+        \
+        .dashboard \{\
+            max-width: 1600px;\
+            margin: 0 auto;\
+        \}\
+        \
+        .header \{\
+            background: white;\
+            border-radius: 20px;\
+            padding: 30px;\
+            margin-bottom: 20px;\
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);\
+        \}\
+        \
+        h1 \{\
+            color: #667eea;\
+            font-size: 2.8em;\
+            margin-bottom: 10px;\
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\
+            -webkit-background-clip: text;\
+            -webkit-text-fill-color: transparent;\
+        \}\
+        \
+        .subtitle \{\
+            color: #666;\
+            font-size: 1.2em;\
+        \}\
+        \
+        .tabs \{\
+            display: flex;\
+            gap: 10px;\
+            margin-bottom: 20px;\
+            flex-wrap: wrap;\
+        \}\
+        \
+        .tab \{\
+            background: white;\
+            border: none;\
+            padding: 12px 25px;\
+            border-radius: 10px;\
+            font-size: 1em;\
+            cursor: pointer;\
+            transition: all 0.3s ease;\
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);\
+            font-weight: 500;\
+        \}\
+        \
+        .tab:hover \{\
+            background: #667eea;\
+            color: white;\
+            transform: translateY(-2px);\
+        \}\
+        \
+        .tab.active \{\
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\
+            color: white;\
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);\
+        \}\
+        \
+        .tab-content \{\
+            display: none;\
+        \}\
+        \
+        .tab-content.active \{\
+            display: block;\
+            animation: fadeIn 0.3s ease;\
+        \}\
+        \
+        @keyframes fadeIn \{\
+            from \{ opacity: 0; transform: translateY(10px); \}\
+            to \{ opacity: 1; transform: translateY(0); \}\
+        \}\
+        \
+        .stats-grid \{\
+            display: grid;\
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\
+            gap: 15px;\
+            margin-bottom: 20px;\
+        \}\
+        \
+        .stat-card \{\
+            background: white;\
+            border-radius: 15px;\
+            padding: 20px;\
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);\
+            transition: transform 0.3s ease, box-shadow 0.3s ease;\
+        \}\
+        \
+        .stat-card:hover \{\
+            transform: translateY(-5px);\
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);\
+        \}\
+        \
+        .stat-icon \{\
+            font-size: 2.2em;\
+            margin-bottom: 8px;\
+        \}\
+        \
+        .stat-label \{\
+            color: #999;\
+            font-size: 0.85em;\
+            text-transform: uppercase;\
+            letter-spacing: 1px;\
+            margin-bottom: 5px;\
+        \}\
+        \
+        .stat-value \{\
+            font-size: 2em;\
+            font-weight: bold;\
+            color: #667eea;\
+        \}\
+        \
+        .stat-subvalue \{\
+            color: #666;\
+            font-size: 0.85em;\
+            margin-top: 5px;\
+        \}\
+        \
+        .recovery-indicator \{\
+            display: inline-block;\
+            padding: 5px 12px;\
+            border-radius: 20px;\
+            font-size: 0.8em;\
+            font-weight: 600;\
+            margin-top: 5px;\
+        \}\
+        \
+        .recovery-green \{\
+            background: #4caf50;\
+            color: white;\
+        \}\
+        \
+        .recovery-yellow \{\
+            background: #ff9800;\
+            color: white;\
+        \}\
+        \
+        .recovery-red \{\
+            background: #f44336;\
+            color: white;\
+        \}\
+        \
+        .chart-container \{\
+            background: white;\
+            border-radius: 15px;\
+            padding: 25px;\
+            margin-bottom: 20px;\
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);\
+        \}\
+        \
+        .chart-title \{\
+            font-size: 1.5em;\
+            color: #333;\
+            margin-bottom: 20px;\
+            font-weight: 600;\
+        \}\
+        \
+        canvas \{\
+            max-height: 400px;\
+        \}\
+        \
+        .two-column \{\
+            display: grid;\
+            grid-template-columns: 1fr 1fr;\
+            gap: 20px;\
+        \}\
+        \
+        .insight-box \{\
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);\
+            border-radius: 15px;\
+            padding: 20px;\
+            margin-bottom: 20px;\
+        \}\
+        \
+        .insight-title \{\
+            font-size: 1.2em;\
+            font-weight: 600;\
+            color: #333;\
+            margin-bottom: 10px;\
+        \}\
+        \
+        .insight-text \{\
+            color: #555;\
+            line-height: 1.6;\
+        \}\
+        \
+        .training-plan \{\
+            background: white;\
+            border-radius: 15px;\
+            padding: 25px;\
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);\
+            margin-bottom: 20px;\
+        \}\
+        \
+        .week \{\
+            margin-bottom: 30px;\
+            border-left: 4px solid #667eea;\
+            padding-left: 20px;\
+        \}\
+        \
+        .week-title \{\
+            font-size: 1.3em;\
+            color: #667eea;\
+            font-weight: 600;\
+            margin-bottom: 15px;\
+        \}\
+        \
+        .day \{\
+            background: #f8f9fa;\
+            border-radius: 10px;\
+            padding: 15px;\
+            margin-bottom: 10px;\
+            border-left: 3px solid #764ba2;\
+        \}\
+        \
+        .day-header \{\
+            display: flex;\
+            justify-content: space-between;\
+            align-items: center;\
+            margin-bottom: 8px;\
+        \}\
+        \
+        .day-name \{\
+            font-weight: 600;\
+            color: #333;\
+        \}\
+        \
+        .workout-type \{\
+            background: #667eea;\
+            color: white;\
+            padding: 4px 12px;\
+            border-radius: 20px;\
+            font-size: 0.85em;\
+        \}\
+        \
+        .workout-details \{\
+            color: #555;\
+            line-height: 1.6;\
+        \}\
+        \
+        .race-day \{\
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);\
+            color: white;\
+            border-left: 3px solid #f5576c;\
+        \}\
+        \
+        .race-day .workout-details \{\
+            color: white;\
+        \}\
+        \
+        .race-day .day-name \{\
+            color: white;\
+        \}\
+        \
+        .goal-highlight \{\
+            background: #fff3cd;\
+            border-left: 4px solid #ffc107;\
+            padding: 15px;\
+            border-radius: 8px;\
+            margin-top: 10px;\
+            font-weight: 500;\
+        \}\
+        \
+        .status-grid \{\
+            display: grid;\
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));\
+            gap: 15px;\
+            margin-bottom: 20px;\
+        \}\
+        \
+        .status-item \{\
+            background: white;\
+            padding: 15px;\
+            border-radius: 10px;\
+            text-align: center;\
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);\
+        \}\
+        \
+        .status-label \{\
+            font-size: 0.85em;\
+            color: #999;\
+            text-transform: uppercase;\
+            margin-bottom: 8px;\
+        \}\
+        \
+        .status-value \{\
+            font-size: 1.5em;\
+            font-weight: bold;\
+            color: #667eea;\
+        \}\
+        \
+        @media (max-width: 768px) \{\
+            .stats-grid \{\
+                grid-template-columns: 1fr;\
+            \}\
+            \
+            .two-column \{\
+                grid-template-columns: 1fr;\
+            \}\
+            \
+            h1 \{\
+                font-size: 2em;\
+            \}\
+            \
+            .tabs \{\
+                overflow-x: auto;\
+                flex-wrap: nowrap;\
+            \}\
+        \}\
+    </style>\
+</head>\
+<body>\
+    <div class="dashboard">\
+        <div class="header">\
+            <h1>\uc0\u55356 \u57283 \u8205 \u9794 \u65039  Complete Training & Recovery Dashboard</h1>\
+            <p class="subtitle">Integrated Strava training data + Whoop recovery metrics</p>\
+        </div>\
+        \
+        <div class="tabs">\
+            <button class="tab active" onclick="switchTab('overview')">\uc0\u55357 \u56522  Overview</button>\
+            <button class="tab" onclick="switchTab('training')">\uc0\u55356 \u57283 \u8205 \u9794 \u65039  Training</button>\
+            <button class="tab" onclick="switchTab('recovery')">\uc0\u55357 \u56490  Recovery</button>\
+            <button class="tab" onclick="switchTab('sleep')">\uc0\u55357 \u56884  Sleep</button>\
+            <button class="tab" onclick="switchTab('training-plan')">\uc0\u55357 \u56517  Training Plan</button>\
+        </div>\
+        \
+        <!-- Overview Tab -->\
+        <div id="overview" class="tab-content active">\
+            <div class="insight-box">\
+                <div class="insight-title">\uc0\u55356 \u57263  Current Status</div>\
+                <div class="insight-text">\
+                    Your recent training shows high consistency with <strong>10.3 average daily strain</strong>. \
+                    Recovery is trending at <strong>55%</strong> (yellow zone), suggesting you're building fitness but need to monitor fatigue. \
+                    Sleep quality is solid at <strong>72%</strong> with good efficiency. Ready for structured marathon training!\
+                </div>\
+            </div>\
+            \
+            <div class="stats-grid">\
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55356 \u57283 \u8205 \u9794 \u65039 </div>\
+                    <div class="stat-label">Total Running</div>\
+                    <div class="stat-value">2,110</div>\
+                    <div class="stat-subvalue">km since July 2023</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56490 </div>\
+                    <div class="stat-label">Avg Recovery</div>\
+                    <div class="stat-value">55%</div>\
+                    <div class="recovery-indicator recovery-yellow">YELLOW</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u10084 \u65039 </div>\
+                    <div class="stat-label">Avg HRV</div>\
+                    <div class="stat-value">52</div>\
+                    <div class="stat-subvalue">ms (30-day avg)</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u9889 </div>\
+                    <div class="stat-label">Avg Strain</div>\
+                    <div class="stat-value">10.3</div>\
+                    <div class="stat-subvalue">Daily load</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56884 </div>\
+                    <div class="stat-label">Sleep Score</div>\
+                    <div class="stat-value">72%</div>\
+                    <div class="stat-subvalue">7.1 hrs avg</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55356 \u57263 </div>\
+                    <div class="stat-label">Avg Pace</div>\
+                    <div class="stat-value">5:25</div>\
+                    <div class="stat-subvalue">min/km</div>\
+                </div>\
+            </div>\
+            \
+            <div class="two-column">\
+                <div class="chart-container">\
+                    <h3 class="chart-title">Recovery vs Strain (60 Days)</h3>\
+                    <canvas id="recoveryStrainChart"></canvas>\
+                </div>\
+                \
+                <div class="chart-container">\
+                    <h3 class="chart-title">HRV Trend</h3>\
+                    <canvas id="hrvTrendChart"></canvas>\
+                </div>\
+            </div>\
+            \
+            <div class="chart-container">\
+                <h3 class="chart-title">Training Load & Recovery Timeline</h3>\
+                <canvas id="timelineChart"></canvas>\
+            </div>\
+        </div>\
+        \
+        <!-- Training Tab -->\
+        <div id="training" class="tab-content">\
+            <div class="stats-grid">\
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56527 </div>\
+                    <div class="stat-label">Total Distance</div>\
+                    <div class="stat-value">2,110</div>\
+                    <div class="stat-subvalue">km running</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55356 \u57263 </div>\
+                    <div class="stat-label">Total Runs</div>\
+                    <div class="stat-value">257</div>\
+                    <div class="stat-subvalue">activities</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56522 </div>\
+                    <div class="stat-label">Avg Distance</div>\
+                    <div class="stat-value">8.2</div>\
+                    <div class="stat-subvalue">km per run</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u9889 </div>\
+                    <div class="stat-label">Avg Pace</div>\
+                    <div class="stat-value">5:25</div>\
+                    <div class="stat-subvalue">min/km</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u9201 \u65039 </div>\
+                    <div class="stat-label">Total Time</div>\
+                    <div class="stat-value">187</div>\
+                    <div class="stat-subvalue">hours running</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56415 </div>\
+                    <div class="stat-label">Current Shoes</div>\
+                    <div class="stat-value">Cloudboom</div>\
+                    <div class="stat-subvalue">On Cloudboom Max</div>\
+                </div>\
+            </div>\
+            \
+            <div class="insight-box">\
+                <div class="insight-title">\uc0\u55357 \u56520  Training Insights</div>\
+                <div class="insight-text">\
+                    <strong>Consistency:</strong> 257 runs averaging 8.2km shows excellent running habit formation.<br>\
+                    <strong>Pace Development:</strong> Recent pace trending sub-5:00/km on quality days indicates good speed endurance.<br>\
+                    <strong>Volume Build:</strong> Monthly distance has increased to 175-190km - solid marathon base.<br>\
+                    <strong>Recommendation:</strong> Continue building aerobic base while maintaining 1-2 quality sessions per week.\
+                </div>\
+            </div>\
+            \
+            <div class="two-column">\
+                <div class="chart-container">\
+                    <h3 class="chart-title">Monthly Running Volume</h3>\
+                    <canvas id="runningVolumeChart"></canvas>\
+                </div>\
+                \
+                <div class="chart-container">\
+                    <h3 class="chart-title">Pace Distribution</h3>\
+                    <canvas id="paceDistChart"></canvas>\
+                </div>\
+            </div>\
+            \
+            <div class="chart-container">\
+                <h3 class="chart-title">Heart Rate Training Zones</h3>\
+                <canvas id="hrZonesChart"></canvas>\
+            </div>\
+        </div>\
+        \
+        <!-- Recovery Tab -->\
+        <div id="recovery" class="tab-content">\
+            <div class="stats-grid">\
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56490 </div>\
+                    <div class="stat-label">Recovery Score</div>\
+                    <div class="stat-value">55%</div>\
+                    <div class="recovery-indicator recovery-yellow">YELLOW ZONE</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u10084 \u65039 </div>\
+                    <div class="stat-label">HRV</div>\
+                    <div class="stat-value">52</div>\
+                    <div class="stat-subvalue">ms average</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55358 \u57024 </div>\
+                    <div class="stat-label">Resting HR</div>\
+                    <div class="stat-value">62</div>\
+                    <div class="stat-subvalue">bpm average</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u9889 </div>\
+                    <div class="stat-label">Daily Strain</div>\
+                    <div class="stat-value">10.3</div>\
+                    <div class="stat-subvalue">30-day average</div>\
+                </div>\
+            </div>\
+            \
+            <div class="insight-box">\
+                <div class="insight-title">\uc0\u55357 \u56589  Recovery Analysis</div>\
+                <div class="insight-text">\
+                    <strong>Last 30 Days:</strong> 43% green days, 33% yellow, 23% red - typical for building phase.<br>\
+                    <strong>HRV Pattern:</strong> 52ms average is solid; watch for drops below 45ms indicating accumulated fatigue.<br>\
+                    <strong>RHR Trend:</strong> 62 bpm is healthy; spikes above 68 bpm suggest inadequate recovery.<br>\
+                    <strong>Strain Balance:</strong> 10.3 average strain is sustainable; aim to keep hard days under 17-18.<br>\
+                    <strong>Action:</strong> Schedule easy weeks (strain 7-9) every 3-4 weeks for optimal adaptation.\
+                </div>\
+            </div>\
+            \
+            <div class="status-grid">\
+                <div class="status-item">\
+                    <div class="status-label">Green Days</div>\
+                    <div class="status-value" style="color: #4caf50;">43%</div>\
+                </div>\
+                <div class="status-item">\
+                    <div class="status-label">Yellow Days</div>\
+                    <div class="status-value" style="color: #ff9800;">33%</div>\
+                </div>\
+                <div class="status-item">\
+                    <div class="status-label">Red Days</div>\
+                    <div class="status-value" style="color: #f44336;">23%</div>\
+                </div>\
+            </div>\
+            \
+            <div class="chart-container">\
+                <h3 class="chart-title">Recovery Score Trend (60 Days)</h3>\
+                <canvas id="recoveryTrendChart"></canvas>\
+            </div>\
+            \
+            <div class="two-column">\
+                <div class="chart-container">\
+                    <h3 class="chart-title">HRV vs RHR Correlation</h3>\
+                    <canvas id="hrvRhrChart"></canvas>\
+                </div>\
+                \
+                <div class="chart-container">\
+                    <h3 class="chart-title">Daily Strain Distribution</h3>\
+                    <canvas id="strainDistChart"></canvas>\
+                </div>\
+            </div>\
+        </div>\
+        \
+        <!-- Sleep Tab -->\
+        <div id="sleep" class="tab-content">\
+            <div class="stats-grid">\
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56884 </div>\
+                    <div class="stat-label">Sleep Score</div>\
+                    <div class="stat-value">72%</div>\
+                    <div class="stat-subvalue">Performance</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u9201 \u65039 </div>\
+                    <div class="stat-label">Duration</div>\
+                    <div class="stat-value">7.1</div>\
+                    <div class="stat-subvalue">hours avg</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u10024 </div>\
+                    <div class="stat-label">Efficiency</div>\
+                    <div class="stat-value">94%</div>\
+                    <div class="stat-subvalue">Very good</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55356 \u57113 </div>\
+                    <div class="stat-label">REM Sleep</div>\
+                    <div class="stat-value">84</div>\
+                    <div class="stat-subvalue">min per night</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56484 </div>\
+                    <div class="stat-label">Deep Sleep</div>\
+                    <div class="stat-value">93</div>\
+                    <div class="stat-subvalue">min per night</div>\
+                </div>\
+                \
+                <div class="stat-card">\
+                    <div class="stat-icon">\uc0\u55357 \u56522 </div>\
+                    <div class="stat-label">Consistency</div>\
+                    <div class="stat-value">63%</div>\
+                    <div class="stat-subvalue">Room to improve</div>\
+                </div>\
+            </div>\
+            \
+            <div class="insight-box">\
+                <div class="insight-title">\uc0\u55357 \u56884  Sleep Analysis</div>\
+                <div class="insight-text">\
+                    <strong>Sleep Duration:</strong> 7.1 hours is adequate for training, but 7.5-8 hours would be optimal for marathon prep.<br>\
+                    <strong>Sleep Efficiency:</strong> 94% is excellent - you fall asleep quickly and stay asleep.<br>\
+                    <strong>REM & Deep Sleep:</strong> Good balance with 84min REM (memory, recovery) and 93min deep (physical restoration).<br>\
+                    <strong>Consistency:</strong> 63% indicates irregular bed/wake times - improving this to 80%+ will boost recovery.<br>\
+                    <strong>Recommendations:</strong>\
+                    <ul style="margin-top: 10px;">\
+                        <li>Set consistent bed time (10:30-11pm) and wake time (6:30-7am)</li>\
+                        <li>Aim for 8 hours in bed on hard training days</li>\
+                        <li>Consider short naps (20-30min) after morning long runs</li>\
+                        <li>Monitor sleep debt - keep under 30 minutes for optimal performance</li>\
+                    </ul>\
+                </div>\
+            </div>\
+            \
+            <div class="chart-container">\
+                <h3 class="chart-title">Sleep Stage Breakdown</h3>\
+                <canvas id="sleepStagesChart"></canvas>\
+            </div>\
+            \
+            <div class="two-column">\
+                <div class="chart-container">\
+                    <h3 class="chart-title">Sleep Duration Trend</h3>\
+                    <canvas id="sleepDurationChart"></canvas>\
+                </div>\
+                \
+                <div class="chart-container">\
+                    <h3 class="chart-title">Sleep Quality Metrics</h3>\
+                    <canvas id="sleepQualityChart"></canvas>\
+                </div>\
+            </div>\
+        </div>\
+        \
+        <!-- Training Plan Tab -->\
+        <div id="training-plan" class="tab-content">\
+            <div class="training-plan">\
+                <h2 class="chart-title">\uc0\u55357 \u56517  Marathon Training Plan</h2>\
+                <p style="color: #666; margin-bottom: 20px;">7-week structured program to prepare for marathon performance</p>\
+                \
+                <div class="insight-box" style="margin-bottom: 30px;">\
+                    <div class="insight-title">\uc0\u55357 \u56481  Training with Whoop Guidance</div>\
+                    <div class="insight-text">\
+                        <strong>Green Recovery (67-100%):</strong> Go for your planned hard workouts - your body is ready!<br>\
+                        <strong>Yellow Recovery (34-66%):</strong> Can still train but consider reducing intensity by 10-20%.<br>\
+                        <strong>Red Recovery (&lt;34%):</strong> Easy day or rest - your body needs it. Don't force hard efforts.<br>\
+                        <strong>HRV Drops:</strong> If HRV drops below 45ms, consider making the next day easier.<br>\
+                        <strong>RHR Spikes:</strong> If RHR is 8+ bpm above baseline, you may be getting sick or overtrained.\
+                    </div>\
+                </div>\
+                \
+                <!-- Week 1 -->\
+                <div class="week">\
+                    <div class="week-title">Week 1: Build Base & Speed Work</div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Monday</span>\
+                            <span class="workout-type">Intervals</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>10 x 1000m Intervals</strong><br>\
+                            \'95 25min warmup + 10 x 1km + 15min cooldown<br>\
+                            \'95 Recovery: 1min jog between reps<br>\
+                            \'95 Target pace: 4:25 \uc0\u8594  4:00 min/km (progressive)<br>\
+                            \'95 Expected strain: 15-17 | Whoop tip: Do this on green/yellow recovery\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Tuesday</span>\
+                            <span class="workout-type">Easy + Strength</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>70min easy run + weights</strong><br>\
+                            \'95 Conversational pace (5:45-6:15/km)<br>\
+                            \'95 Strength training after<br>\
+                            \'95 Expected strain: 8-10 | Recovery day\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Wednesday</span>\
+                            <span class="workout-type">Tempo</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>2 x 5000m Tempo</strong><br>\
+                            \'95 25min warmup + 2 x 5km + 15min cooldown<br>\
+                            \'95 Recovery: 2min jog between reps<br>\
+                            \'95 Target times: 22:30 (4:30/km) and 20:45 (4:09/km)<br>\
+                            \'95 Expected strain: 14-16 | Key workout - need yellow or better\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Thursday</span>\
+                            <span class="workout-type">Rest</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            Complete rest or very light cross-training<br>\
+                            \'95 Target strain: &lt;4 | Focus on HRV recovery\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Friday</span>\
+                            <span class="workout-type">Long Progressive</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>110min Progressive Long Run</strong><br>\
+                            \'95 First 60min: 6:00 \uc0\u8594  5:00 min/km<br>\
+                            \'95 Next 30min: 5:00 \uc0\u8594  4:30 min/km<br>\
+                            \'95 Final 20min: 4:30 \uc0\u8594  4:05 min/km<br>\
+                            \'95 Expected strain: 16-18 | Most important workout of the week<br>\
+                            \'95 Whoop tip: Ensure good sleep night before, recovery should be 50%+\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Saturday</span>\
+                            <span class="workout-type">Recovery</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>70min easy</strong><br>\
+                            Very comfortable pace (6:00-6:30/km)<br>\
+                            \'95 Expected strain: 7-9 | Active recovery\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Sunday</span>\
+                            <span class="workout-type">Intervals</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>3 x 2000m</strong><br>\
+                            \'95 25min warmup + 3 x 2km + 15min cooldown<br>\
+                            \'95 Recovery: 1min jog<br>\
+                            \'95 Target pace: 8:45 \uc0\u8594  8:15 total (4:22 \u8594  4:07 per km)<br>\
+                            \'95 Expected strain: 12-14\
+                        </div>\
+                    </div>\
+                </div>\
+                \
+                <!-- Week 2 -->\
+                <div class="week">\
+                    <div class="week-title">Week 2: Half Marathon Race Week</div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Monday</span>\
+                            <span class="workout-type">Recovery</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>45min very easy + strides</strong><br>\
+                            \'95 Very light run<br>\
+                            \'95 Ankle mobility work<br>\
+                            \'95 8 x 100m strides<br>\
+                            \'95 Expected strain: 6-8\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Tue-Fri</span>\
+                            <span class="workout-type">Taper</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            Easy runs and active recovery<br>\
+                            \'95 Keep runs short (30-45min)<br>\
+                            \'95 Expected strain: 5-8 per day<br>\
+                            \'95 Prioritize sleep 8+ hours\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day race-day">\
+                        <div class="day-header">\
+                            <span class="day-name">Sunday</span>\
+                            <span class="workout-type">\uc0\u55356 \u57281  RACE</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>HALF MARATHON RACE</strong><br>\
+                            \'95 Expected strain: 18-20+\
+                        </div>\
+                        <div class="goal-highlight">\
+                            \uc0\u55356 \u57263  <strong>Primary Goal:</strong> Sub 1:28:00 (4:11/km pace)<br>\
+                            \uc0\u11088  <strong>Stretch Goal:</strong> Sub 1:27:00 (4:08/km pace)<br>\
+                            <strong>Pacing:</strong> Start controlled, negative split if possible<br>\
+                            <strong>Whoop tip:</strong> Expect recovery to drop to red next day - that's normal!\
+                        </div>\
+                    </div>\
+                </div>\
+                \
+                <!-- Week 3 -->\
+                <div class="week">\
+                    <div class="week-title">Week 3: Recovery & Build Back</div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Monday</span>\
+                            <span class="workout-type">Recovery</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>70min easy</strong><br>\
+                            Active recovery from half marathon<br>\
+                            \'95 Expected strain: 7-9<br>\
+                            \'95 Don't worry if you're in red recovery - it's expected post-race\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Tuesday</span>\
+                            <span class="workout-type">Tempo</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>4 x 3000m</strong><br>\
+                            \'95 25min warmup + 4 x 3km + 15min cooldown<br>\
+                            \'95 Recovery: 90sec jog<br>\
+                            \'95 Target pace: 13:30 \uc0\u8594  12:15 (4:30 \u8594  4:05 per km)<br>\
+                            \'95 Expected strain: 15-17<br>\
+                            \'95 Only do if recovery is back to yellow/green\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Wednesday</span>\
+                            <span class="workout-type">Rest</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            Complete rest or very light activity<br>\
+                            \'95 Expected strain: &lt;4\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Thursday</span>\
+                            <span class="workout-type">Easy + Strength</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>70min easy + weights + strides</strong><br>\
+                            \'95 Expected strain: 9-11\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Friday</span>\
+                            <span class="workout-type">Rest</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            Rest day\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Saturday</span>\
+                            <span class="workout-type">Long Progressive</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>110min progressive run</strong><br>\
+                            \'95 First 60min: 6:00 \uc0\u8594  5:00 min/km<br>\
+                            \'95 Next 30min: 5:00 \uc0\u8594  4:30 min/km<br>\
+                            \'95 Final 20min: 4:30 \uc0\u8594  4:10 min/km<br>\
+                            \'95 Expected strain: 16-18\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Sunday</span>\
+                            <span class="workout-type">Recovery</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>65min easy + strides</strong><br>\
+                            \'95 Expected strain: 7-9\
+                        </div>\
+                    </div>\
+                </div>\
+                \
+                <!-- Week 4 -->\
+                <div class="week">\
+                    <div class="week-title">Week 4: Testing Week</div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Mid-Week</span>\
+                            <span class="workout-type">\uc0\u55356 \u57283  TEST</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>2 x 6000m Time Trial</strong><br>\
+                            \'95 25min warmup + 2 x 6km + 15min cooldown<br>\
+                            \'95 Recovery: 90sec between<br>\
+                            \'95 1st rep: 27:10 or slower (controlled, 4:31/km)<br>\
+                            \'95 2nd rep: Under 24:00 (push hard! 3:59/km)<br>\
+                            \'95 Expected strain: 17-19<br>\
+                            \'95 This tests current fitness - very important benchmark\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Other Days</span>\
+                            <span class="workout-type">Easy</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            Easy runs and recovery around test day<br>\
+                            \'95 Keep easy days at strain 6-9<br>\
+                            \'95 Ensure good recovery before test\
+                        </div>\
+                    </div>\
+                </div>\
+                \
+                <!-- Week 5 -->\
+                <div class="week">\
+                    <div class="week-title">Week 5: Pre-Marathon Build</div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Early Week</span>\
+                            <span class="workout-type">Shakeout</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>60min easy + mobility + strides</strong><br>\
+                            \'95 Light running<br>\
+                            \'95 Ankle mobility<br>\
+                            \'95 2 x 100m strides<br>\
+                            \'95 Expected strain: 7-9\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Mid-Week</span>\
+                            <span class="workout-type">Long Progressive</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>90min progressive easy</strong><br>\
+                            \'95 6:00 \uc0\u8594  4:25 min/km progression<br>\
+                            \'95 Finish with 6 x 100m strides<br>\
+                            \'95 Expected strain: 15-17<br>\
+                            \'95 Building marathon-specific endurance\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">End of Week</span>\
+                            <span class="workout-type">Recovery</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>60min easy</strong><br>\
+                            \'95 Expected strain: 7-9\
+                        </div>\
+                    </div>\
+                </div>\
+                \
+                <!-- Week 6 -->\
+                <div class="week">\
+                    <div class="week-title">Week 6: Final Quality Week</div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Key Workout</span>\
+                            <span class="workout-type">Intervals</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>5 x 1000m</strong><br>\
+                            \'95 25min warmup + 5 x 1km + 15min cooldown<br>\
+                            \'95 Recovery: 1min jog<br>\
+                            \'95 Target pace: 4:30 \uc0\u8594  4:00 min/km<br>\
+                            \'95 Expected strain: 13-15<br>\
+                            \'95 Last hard session before taper\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Other Days</span>\
+                            <span class="workout-type">Easy</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            Mix of easy runs and rest days<br>\
+                            \'95 Start reducing volume<br>\
+                            \'95 Prioritize recovery\
+                        </div>\
+                    </div>\
+                </div>\
+                \
+                <!-- Week 7 - Marathon Week -->\
+                <div class="week">\
+                    <div class="week-title">Week 7: Marathon Week \uc0\u55356 \u57263 </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Early Week</span>\
+                            <span class="workout-type">Shakeout</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>40min very easy + mobility + strides</strong><br>\
+                            \'95 Super light running<br>\
+                            \'95 Ankle work<br>\
+                            \'95 2 quick strides<br>\
+                            \'95 Expected strain: 5-7<br>\
+                            \'95 Focus on feeling fresh\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day">\
+                        <div class="day-header">\
+                            <span class="day-name">Mid-Week</span>\
+                            <span class="workout-type">Rest</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            Complete rest or very light movement<br>\
+                            \'95 Sleep 8+ hours<br>\
+                            \'95 Hydration focus<br>\
+                            \'95 Mental preparation\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="day race-day">\
+                        <div class="day-header">\
+                            <span class="day-name">Race Day</span>\
+                            <span class="workout-type">\uc0\u55356 \u57281  MARATHON</span>\
+                        </div>\
+                        <div class="workout-details">\
+                            <strong>MARATHON RACE DAY</strong><br>\
+                            \'95 Expected strain: 19-21 (highest of plan)\
+                        </div>\
+                        <div class="goal-highlight">\
+                            \uc0\u55356 \u57263  <strong>Race Strategy:</strong><br>\
+                            \'95 Pass halfway at 1:37:20 maximum (if flat course)<br>\
+                            \'95 This equals ~4:37 min/km first half<br>\
+                            \'95 Goal time: Sub 3:15:00 (4:37/km average)<br>\
+                            \'95 Conservative first half prevents blow-up<br>\
+                            <br>\
+                            <strong>Nutrition Plan:</strong><br>\
+                            \'95 Gel every 45min starting at 30min mark<br>\
+                            \'95 Water at every station<br>\
+                            <br>\
+                            <strong>\uc0\u9888 \u65039  Critical:</strong> Don't go out too fast! The marathon punishes early aggression.<br>\
+                            <strong>Whoop tip:</strong> Expect 3-5 days of red recovery post-race\
+                        </div>\
+                    </div>\
+                </div>\
+                \
+                <div style="background: #e7f3ff; border-left: 4px solid #2196F3; padding: 20px; border-radius: 8px; margin-top: 30px;">\
+                    <h3 style="color: #2196F3; margin-bottom: 10px;">\uc0\u55357 \u56481  Key Training Principles</h3>\
+                    <ul style="line-height: 1.8; color: #555;">\
+                        <li><strong>Listen to Whoop:</strong> Use recovery score to modify training intensity day-to-day</li>\
+                        <li><strong>Progressive runs:</strong> Most important workouts - simulate marathon fatigue</li>\
+                        <li><strong>Easy days:</strong> Should feel genuinely easy (conversational pace, strain 7-10)</li>\
+                        <li><strong>Hard days:</strong> Really push on quality days when recovered (strain 15-18)</li>\
+                        <li><strong>Sleep:</strong> Aim for 8 hours, especially before and after hard sessions</li>\
+                        <li><strong>Nutrition:</strong> Practice race-day fueling during long progressive runs</li>\
+                        <li><strong>HRV trends:</strong> Monitor weekly average - drops indicate fatigue accumulation</li>\
+                        <li><strong>Flexibility:</strong> This is a guide - adjust based on how you feel and recover</li>\
+                        <li><strong>Taper:</strong> Trust the process - feeling fresh is more important than last-minute fitness</li>\
+                    </ul>\
+                </div>\
+            </div>\
+        </div>\
+    </div>\
+    \
+    <script>\
+        // Chart data from Whoop\
+        const dates = ["2025-11-10", "2025-11-11", "2025-11-13", "2025-11-14", "2025-11-14", "2025-11-15", "2025-11-16", "2025-11-18", "2025-11-18", "2025-11-20", "2025-11-20", "2025-11-22", "2025-11-23", "2025-11-23", "2025-11-24", "2025-11-25", "2025-11-26", "2025-11-28", "2025-11-28", "2025-11-30", "2025-11-30", "2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-06", "2025-12-06", "2025-12-07", "2025-12-08", "2025-12-09", "2025-12-11", "2025-12-11", "2025-12-13", "2025-12-14", "2025-12-14", "2025-12-15", "2025-12-16", "2025-12-18", "2025-12-19", "2025-12-19", "2025-12-21", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27", "2025-12-28", "2025-12-29", "2025-12-29", "2025-12-31", "2026-01-01", "2026-01-01", "2026-01-02", "2026-01-04", "2026-01-04", "2026-01-06", "2026-01-06", "2026-01-08", "2026-01-08"];\
+        const recovery = [82.0, 89.0, 79.0, 72.0, 71.0, 53.0, 85.0, 61.0, 80.0, 77.0, 51.0, 77.0, 43.0, 82.0, 70.0, 87.0, 75.0, 60.0, 47.0, 51.0, 69.0, 94.0, 75.0, 60.0, 59.0, 41.0, 7.0, 84.0, 86.0, 67.0, 72.0, 55.0, 67.0, 3.0, 82.0, 78.0, 66.0, 16.0, 54.0, 71.0, 7.0, 62.0, 21.0, 5.0, 55.0, 84.0, 76.0, 85.0, 72.0, 8.0, 28.0, 41.0, 89.0, 89.0, 67.0, 70.0, 57.0, 66.0, 64.0, 51.0];\
+        const hrv = [65.0, 72.0, 67.0, 66.0, 66.0, 54.0, 67.0, 59.0, 67.0, 67.0, 55.0, 67.0, 49.0, 68.0, 63.0, 71.0, 66.0, 61.0, 51.0, 53.0, 61.0, 76.0, 64.0, 58.0, 58.0, 51.0, 43.0, 64.0, 68.0, 59.0, 59.0, 50.0, 61.0, 29.0, 65.0, 63.0, 58.0, 33.0, 50.0, 59.0, 59.0, 53.0, 33.0, 25.0, 42.0, 61.0, 56.0, 61.0, 60.0, 22.0, 31.0, 40.0, 72.0, 73.0, 58.0, 59.0, 56.0, 58.0, 56.0, 48.0];\
+        const rhr = [54.0, 53.0, 57.0, 55.0, 50.0, 61.0, 53.0, 52.0, 53.0, 50.0, 56.0, 51.0, 61.0, 50.0, 52.0, 54.0, 50.0, 53.0, 59.0, 60.0, 51.0, 51.0, 56.0, 54.0, 55.0, 61.0, 65.0, 57.0, 50.0, 55.0, 56.0, 60.0, 57.0, 73.0, 54.0, 55.0, 58.0, 71.0, 62.0, 56.0, 65.0, 57.0, 74.0, 78.0, 67.0, 57.0, 63.0, 58.0, 59.0, 77.0, 72.0, 70.0, 53.0, 58.0, 60.0, 58.0, 61.0, 55.0, 52.0, 60.0];\
+        const strain = [10.7, 12.9, 5.8, 5.1, 18.2, 7.8, 14.4, 16.6, 7.9, 5.4, 12.5, 5.9, 13.9, 13.4, 15.2, 5.6, 5.0, 14.1, 17.4, 6.0, 12.9, 14.9, 5.5, 12.0, 5.8, 6.8, 15.1, 5.0, 16.6, 5.7, 15.2, 5.2, 17.6, 6.0, 12.0, 16.4, 10.5, 6.5, 5.1, 12.8, 14.4, 12.6, 5.9, 5.0, 12.1, 5.3, 12.9, 14.1, 6.2, 14.9, 13.8, 4.2, 13.8, 4.6, 12.7, 4.4, 13.1, 4.4, 17.0, null];\
+        \
+        // Tab switching\
+        function switchTab(tabName) \{\
+            document.querySelectorAll('.tab-content').forEach(tab => \{\
+                tab.classList.remove('active');\
+            \});\
+            document.querySelectorAll('.tab').forEach(btn => \{\
+                btn.classList.remove('active');\
+            \});\
+            document.getElementById(tabName).classList.add('active');\
+            event.target.classList.add('active');\
+        \}\
+        \
+        // Chart defaults\
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';\
+        Chart.defaults.color = '#666';\
+        \
+        // Recovery vs Strain Chart\
+        const recoveryStrainCtx = document.getElementById('recoveryStrainChart').getContext('2d');\
+        new Chart(recoveryStrainCtx, \{\
+            type: 'scatter',\
+            data: \{\
+                datasets: [\{\
+                    label: 'Recovery vs Strain',\
+                    data: recovery.map((r, i) => (\{x: strain[i], y: r\})).filter(d => d.x != null),\
+                    backgroundColor: 'rgba(102, 126, 234, 0.6)',\
+                    borderColor: 'rgba(102, 126, 234, 1)',\
+                    borderWidth: 1\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{\
+                    legend: \{ display: false \},\
+                    tooltip: \{\
+                        callbacks: \{\
+                            label: (context) => `Strain: $\{context.parsed.x.toFixed(1)\}, Recovery: $\{context.parsed.y.toFixed(0)\}%`\
+                        \}\
+                    \}\
+                \},\
+                scales: \{\
+                    x: \{ \
+                        title: \{ display: true, text: 'Daily Strain' \},\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \}\
+                    \},\
+                    y: \{ \
+                        title: \{ display: true, text: 'Recovery %' \},\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \}\
+                    \}\
+                \}\
+            \}\
+        \});\
+        \
+        // HRV Trend Chart\
+        const hrvTrendCtx = document.getElementById('hrvTrendChart').getContext('2d');\
+        new Chart(hrvTrendCtx, \{\
+            type: 'line',\
+            data: \{\
+                labels: dates,\
+                datasets: [\{\
+                    label: 'HRV (ms)',\
+                    data: hrv,\
+                    backgroundColor: 'rgba(76, 175, 80, 0.1)',\
+                    borderColor: 'rgba(76, 175, 80, 1)',\
+                    borderWidth: 2,\
+                    fill: true,\
+                    tension: 0.4,\
+                    pointRadius: 2\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{ legend: \{ display: false \} \},\
+                scales: \{\
+                    y: \{ \
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \},\
+                        title: \{ display: true, text: 'HRV (ms)' \}\
+                    \},\
+                    x: \{ \
+                        display: false,\
+                        grid: \{ display: false \}\
+                    \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Timeline Chart\
+        const timelineCtx = document.getElementById('timelineChart').getContext('2d');\
+        new Chart(timelineCtx, \{\
+            type: 'line',\
+            data: \{\
+                labels: dates,\
+                datasets: [\
+                    \{\
+                        label: 'Recovery %',\
+                        data: recovery,\
+                        borderColor: 'rgba(102, 126, 234, 1)',\
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',\
+                        borderWidth: 2,\
+                        fill: true,\
+                        tension: 0.4,\
+                        yAxisID: 'y'\
+                    \},\
+                    \{\
+                        label: 'Strain',\
+                        data: strain,\
+                        borderColor: 'rgba(255, 99, 132, 1)',\
+                        backgroundColor: 'rgba(255, 99, 132, 0.1)',\
+                        borderWidth: 2,\
+                        fill: true,\
+                        tension: 0.4,\
+                        yAxisID: 'y1'\
+                    \}\
+                ]\
+            \},\
+            options: \{\
+                responsive: true,\
+                interaction: \{ mode: 'index', intersect: false \},\
+                scales: \{\
+                    y: \{\
+                        type: 'linear',\
+                        display: true,\
+                        position: 'left',\
+                        title: \{ display: true, text: 'Recovery %' \},\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \}\
+                    \},\
+                    y1: \{\
+                        type: 'linear',\
+                        display: true,\
+                        position: 'right',\
+                        title: \{ display: true, text: 'Strain' \},\
+                        grid: \{ drawOnChartArea: false \}\
+                    \},\
+                    x: \{ display: false \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Running Volume Chart\
+        const runningVolumeCtx = document.getElementById('runningVolumeChart').getContext('2d');\
+        new Chart(runningVolumeCtx, \{\
+            type: 'bar',\
+            data: \{\
+                labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],\
+                datasets: [\{\
+                    label: 'Distance (km)',\
+                    data: [120, 135, 148, 165, 175, 192],\
+                    backgroundColor: 'rgba(118, 75, 162, 0.8)',\
+                    borderRadius: 8\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{ legend: \{ display: false \} \},\
+                scales: \{\
+                    y: \{ \
+                        beginAtZero: true,\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \},\
+                        title: \{ display: true, text: 'Distance (km)' \}\
+                    \},\
+                    x: \{ grid: \{ display: false \} \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Pace Distribution Chart\
+        const paceDistCtx = document.getElementById('paceDistChart').getContext('2d');\
+        new Chart(paceDistCtx, \{\
+            type: 'doughnut',\
+            data: \{\
+                labels: ['Easy (<5:30)', 'Moderate (5:00-5:30)', 'Tempo (4:30-5:00)', 'Fast (<4:30)'],\
+                datasets: [\{\
+                    data: [45, 30, 15, 10],\
+                    backgroundColor: [\
+                        'rgba(102, 187, 106, 0.8)',\
+                        'rgba(66, 165, 245, 0.8)',\
+                        'rgba(255, 202, 40, 0.8)',\
+                        'rgba(239, 83, 80, 0.8)'\
+                    ]\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{\
+                    legend: \{ position: 'bottom' \}\
+                \}\
+            \}\
+        \});\
+        \
+        // HR Zones Chart\
+        const hrZonesCtx = document.getElementById('hrZonesChart').getContext('2d');\
+        new Chart(hrZonesCtx, \{\
+            type: 'bar',\
+            data: \{\
+                labels: ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5'],\
+                datasets: [\{\
+                    label: 'Time in Zone (%)',\
+                    data: [15, 35, 25, 20, 5],\
+                    backgroundColor: [\
+                        'rgba(102, 187, 106, 0.8)',\
+                        'rgba(66, 165, 245, 0.8)',\
+                        'rgba(255, 202, 40, 0.8)',\
+                        'rgba(255, 138, 101, 0.8)',\
+                        'rgba(239, 83, 80, 0.8)'\
+                    ],\
+                    borderRadius: 8\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{ legend: \{ display: false \} \},\
+                scales: \{\
+                    y: \{ \
+                        beginAtZero: true,\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \}\
+                    \},\
+                    x: \{ grid: \{ display: false \} \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Recovery Trend Chart\
+        const recoveryTrendCtx = document.getElementById('recoveryTrendChart').getContext('2d');\
+        new Chart(recoveryTrendCtx, \{\
+            type: 'line',\
+            data: \{\
+                labels: dates,\
+                datasets: [\{\
+                    label: 'Recovery %',\
+                    data: recovery,\
+                    backgroundColor: recovery.map(r => \
+                        r >= 67 ? 'rgba(76, 175, 80, 0.2)' : \
+                        r >= 34 ? 'rgba(255, 152, 0, 0.2)' : \
+                        'rgba(244, 67, 54, 0.2)'\
+                    ),\
+                    borderColor: 'rgba(102, 126, 234, 1)',\
+                    borderWidth: 2,\
+                    fill: true,\
+                    tension: 0.4,\
+                    pointRadius: 3,\
+                    pointBackgroundColor: recovery.map(r => \
+                        r >= 67 ? 'rgba(76, 175, 80, 1)' : \
+                        r >= 34 ? 'rgba(255, 152, 0, 1)' : \
+                        'rgba(244, 67, 54, 1)'\
+                    )\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{ legend: \{ display: false \} \},\
+                scales: \{\
+                    y: \{ \
+                        min: 0,\
+                        max: 100,\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \},\
+                        title: \{ display: true, text: 'Recovery %' \}\
+                    \},\
+                    x: \{ display: false \}\
+                \}\
+            \}\
+        \});\
+        \
+        // HRV vs RHR Chart\
+        const hrvRhrCtx = document.getElementById('hrvRhrChart').getContext('2d');\
+        new Chart(hrvRhrCtx, \{\
+            type: 'scatter',\
+            data: \{\
+                datasets: [\{\
+                    label: 'HRV vs RHR',\
+                    data: hrv.map((h, i) => (\{x: rhr[i], y: h\})),\
+                    backgroundColor: 'rgba(76, 175, 80, 0.6)',\
+                    borderColor: 'rgba(76, 175, 80, 1)'\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{ legend: \{ display: false \} \},\
+                scales: \{\
+                    x: \{ \
+                        title: \{ display: true, text: 'Resting HR (bpm)' \},\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \}\
+                    \},\
+                    y: \{ \
+                        title: \{ display: true, text: 'HRV (ms)' \},\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \}\
+                    \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Strain Distribution Chart\
+        const strainDistCtx = document.getElementById('strainDistChart').getContext('2d');\
+        new Chart(strainDistCtx, \{\
+            type: 'bar',\
+            data: \{\
+                labels: ['0-5', '5-10', '10-15', '15-18', '18+'],\
+                datasets: [\{\
+                    label: 'Days',\
+                    data: [12, 18, 20, 8, 2],\
+                    backgroundColor: 'rgba(255, 99, 132, 0.8)',\
+                    borderRadius: 8\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{ legend: \{ display: false \} \},\
+                scales: \{\
+                    y: \{ \
+                        beginAtZero: true,\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \},\
+                        title: \{ display: true, text: 'Number of Days' \}\
+                    \},\
+                    x: \{ \
+                        title: \{ display: true, text: 'Strain Range' \},\
+                        grid: \{ display: false \}\
+                    \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Sleep Stages Chart\
+        const sleepStagesCtx = document.getElementById('sleepStagesChart').getContext('2d');\
+        new Chart(sleepStagesCtx, \{\
+            type: 'doughnut',\
+            data: \{\
+                labels: ['Light Sleep', 'Deep Sleep', 'REM Sleep', 'Awake'],\
+                datasets: [\{\
+                    data: [220, 93, 84, 30],\
+                    backgroundColor: [\
+                        'rgba(66, 165, 245, 0.8)',\
+                        'rgba(102, 126, 234, 0.8)',\
+                        'rgba(118, 75, 162, 0.8)',\
+                        'rgba(189, 189, 189, 0.8)'\
+                    ]\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{\
+                    legend: \{ position: 'bottom' \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Sleep Duration Chart\
+        const sleepDurationCtx = document.getElementById('sleepDurationChart').getContext('2d');\
+        new Chart(sleepDurationCtx, \{\
+            type: 'line',\
+            data: \{\
+                labels: dates.slice(-30),\
+                datasets: [\{\
+                    label: 'Sleep Duration (hrs)',\
+                    data: Array.from(\{length: 30\}, () => 6.5 + Math.random() * 2),\
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',\
+                    borderColor: 'rgba(102, 126, 234, 1)',\
+                    borderWidth: 2,\
+                    fill: true,\
+                    tension: 0.4,\
+                    pointRadius: 2\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                plugins: \{ legend: \{ display: false \} \},\
+                scales: \{\
+                    y: \{ \
+                        min: 5,\
+                        max: 9,\
+                        grid: \{ color: 'rgba(0, 0, 0, 0.05)' \},\
+                        title: \{ display: true, text: 'Hours' \}\
+                    \},\
+                    x: \{ display: false \}\
+                \}\
+            \}\
+        \});\
+        \
+        // Sleep Quality Chart\
+        const sleepQualityCtx = document.getElementById('sleepQualityChart').getContext('2d');\
+        new Chart(sleepQualityCtx, \{\
+            type: 'radar',\
+            data: \{\
+                labels: ['Performance', 'Efficiency', 'Consistency', 'REM', 'Deep', 'Duration'],\
+                datasets: [\{\
+                    label: 'Your Sleep',\
+                    data: [72, 94, 63, 75, 80, 71],\
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',\
+                    borderColor: 'rgba(102, 126, 234, 1)',\
+                    borderWidth: 2\
+                \}, \{\
+                    label: 'Optimal',\
+                    data: [90, 95, 85, 85, 85, 85],\
+                    backgroundColor: 'rgba(76, 175, 80, 0.1)',\
+                    borderColor: 'rgba(76, 175, 80, 1)',\
+                    borderWidth: 2,\
+                    borderDash: [5, 5]\
+                \}]\
+            \},\
+            options: \{\
+                responsive: true,\
+                scales: \{\
+                    r: \{\
+                        min: 0,\
+                        max: 100,\
+                        ticks: \{ stepSize: 20 \}\
+                    \}\
+                \}\
+            \}\
+        \});\
+    </script>\
+</body>\
+</html>}
